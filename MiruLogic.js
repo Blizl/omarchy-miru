@@ -37,12 +37,31 @@ function verdictSeverity(verdict) {
   return "neutral"
 }
 
+function formatDurationMs(ms) {
+  if (typeof ms !== "number" || !isFinite(ms) || ms < 0) return ""
+  if (ms >= 1000) {
+    return (ms / 1000.0).toFixed(1) + "s"
+  }
+  return Math.round(ms) + "ms"
+}
+
 function formatLatency(verdict) {
   if (!verdict || typeof verdict.latency_ms !== "number" || verdict.latency_ms <= 0) return ""
-  if (verdict.latency_ms >= 1000) {
-    return (verdict.latency_ms / 1000.0).toFixed(1) + "s"
-  }
-  return Math.round(verdict.latency_ms) + "ms"
+  return formatDurationMs(verdict.latency_ms)
+}
+
+function hasTimingBreakdown(verdict) {
+  return !!(verdict
+    && typeof verdict.camera_ms === "number" && isFinite(verdict.camera_ms) && verdict.camera_ms >= 0
+    && typeof verdict.inference_ms === "number" && isFinite(verdict.inference_ms) && verdict.inference_ms > 0)
+}
+
+function formatCameraMs(verdict) {
+  return hasTimingBreakdown(verdict) ? formatDurationMs(verdict.camera_ms) : ""
+}
+
+function formatInferenceMs(verdict) {
+  return hasTimingBreakdown(verdict) ? formatDurationMs(verdict.inference_ms) : ""
 }
 
 function parseVerifyOutput(stdoutText, stderrText, exitCode) {
@@ -50,11 +69,15 @@ function parseVerifyOutput(stdoutText, stderrText, exitCode) {
   var err = String(stderrText || "").trim()
   var m = out.match(/similarity=([0-9.\-]+)\s+pad_score=([0-9.\-]+)\s+frames=(\d+)\s+latency=(\d+)ms/)
   if (exitCode === 0 && m) {
+    var camMatch = out.match(/camera=(\d+)ms/)
+    var infMatch = out.match(/inference=(\d+)ms/)
     return {
       outcome: "unlocked",
       similarity: parseFloat(m[1]),
       pad_score: parseFloat(m[2]),
-      latency_ms: parseInt(m[4], 10)
+      latency_ms: parseInt(m[4], 10),
+      camera_ms: camMatch ? parseInt(camMatch[1], 10) : null,
+      inference_ms: infMatch ? parseInt(infMatch[1], 10) : null
     }
   }
   var em = (err || out).match(/outcome=([a-z_]+)/)
@@ -62,6 +85,8 @@ function parseVerifyOutput(stdoutText, stderrText, exitCode) {
     outcome: em ? em[1] : "failed",
     similarity: null,
     pad_score: null,
-    latency_ms: 0
+    latency_ms: 0,
+    camera_ms: null,
+    inference_ms: null
   }
 }

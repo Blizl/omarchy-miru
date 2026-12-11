@@ -22,6 +22,7 @@
   "panel.verdict.noMatch": "Face not recognized",
   "panel.verdict.noAttention": "Eyes closed or not facing screen",
   "panel.verdict.failed": "Could not verify",
+  "panel.timing.breakdown": "Camera %1 · Miru %2",
   "panel.action.verify": "Test unlock",
   "panel.action.resume": "Resume",
   "panel.action.verifying": "Scanning…",

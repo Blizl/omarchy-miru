@@ -374,43 +374,62 @@ Ui.Panel {
               color: root.cardBorder
             }
 
-            // Row 2: Last check verdict in plain English
-            Item {
+            // Row 2: Last check verdict + hardware camera vs Miru algorithm breakdown
+            Column {
               width: parent.width
-              height: Style.space(20)
+              spacing: Style.space(3)
 
-              Text {
-                textFormat: Text.PlainText
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                text: strings.t("panel.row.lastCheck")
-                color: root.muted
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
-              }
-
-              Row {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Style.space(5)
+              Item {
+                width: parent.width
+                height: Style.space(20)
 
                 Text {
                   textFormat: Text.PlainText
-                  text: root.paused ? strings.t("panel.verdict.paused") : root.verdictText(root.verdict)
-                  color: root.paused ? root.muted : root.verdictColor(root.verdict)
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                  font.bold: !root.paused && root.verdict !== null
-                }
-
-                Text {
-                  textFormat: Text.PlainText
-                  visible: !root.paused && MiruLogic.formatLatency(root.verdict) !== ""
-                  text: "· " + MiruLogic.formatLatency(root.verdict)
+                  anchors.left: parent.left
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: strings.t("panel.row.lastCheck")
                   color: root.muted
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.caption
                 }
+
+                Row {
+                  anchors.right: parent.right
+                  anchors.verticalCenter: parent.verticalCenter
+                  spacing: Style.space(5)
+
+                  Text {
+                    textFormat: Text.PlainText
+                    text: root.paused ? strings.t("panel.verdict.paused") : root.verdictText(root.verdict)
+                    color: root.paused ? root.muted : root.verdictColor(root.verdict)
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.caption
+                    font.bold: !root.paused && root.verdict !== null
+                  }
+
+                  Text {
+                    textFormat: Text.PlainText
+                    visible: !root.paused && MiruLogic.formatLatency(root.verdict) !== ""
+                    text: "· " + MiruLogic.formatLatency(root.verdict)
+                    color: root.muted
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.caption
+                  }
+                }
+              }
+
+              Text {
+                textFormat: Text.PlainText
+                visible: !root.paused && MiruLogic.hasTimingBreakdown(root.verdict)
+                width: parent.width
+                horizontalAlignment: Text.AlignRight
+                elide: Text.ElideRight
+                text: strings.t("panel.timing.breakdown")
+                  .arg(MiruLogic.formatCameraMs(root.verdict))
+                  .arg(MiruLogic.formatInferenceMs(root.verdict))
+                color: root.muted
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption - 1
               }
             }
 
