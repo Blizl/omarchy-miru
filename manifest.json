@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.blizl.miru",
+  "name": "Miru Face Unlock",
+  "version": "0.1.0",
+  "author": "Blizl",
+  "license": "MIT",
+  "description": "Native Omarchy bar widget and control panel for Miru (Class-2 RGB face unlock with ViT-Base anti-spoofing).",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Miru Face Unlock",
+    "description": "Bar icon and keyboard panel for the mirud face-unlock daemon: live status, last scan verdict, 1-click test scan, and guided enrollment.",
+    "category": "System",
+    "aliases": [
+      "miru",
+      "face-unlock"
+    ],
+    "defaultSection": "right",
+    "allowMultiple": false,
+    "defaults": {
+      "refreshIntervalSec": 30
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "description": "How often mirud status is polled while idle. The panel also refreshes whenever opened or after any action.",
+        "min": 5,
+        "max": 600,
+        "step": 5,
+        "defaultValue": 30
+      }
+    ]
+  }
+}
