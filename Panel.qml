@@ -337,7 +337,7 @@ Ui.Panel {
             anchors.margins: Style.space(10)
             spacing: Style.space(9)
 
-            // Row 1: Enrolled profile + Anti-spoof badge
+            // Row 1: Enrolled profile (consistent left label / right value)
             Item {
               width: parent.width
               height: Style.space(20)
@@ -346,6 +346,16 @@ Ui.Panel {
                 textFormat: Text.PlainText
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
+                text: strings.t("panel.row.profile")
+                color: root.muted
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+              }
+
+              Text {
+                textFormat: Text.PlainText
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 text: root.enrolled
                   ? root.status.enrolled_users.map(function(u) { return MiruLogic.plainText(u, 28) }).join(", ")
                   : strings.t("panel.notEnrolled")
@@ -353,17 +363,6 @@ Ui.Panel {
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.bodySmall
                 font.bold: root.enrolled
-              }
-
-              Text {
-                textFormat: Text.PlainText
-                visible: root.status && root.status.pad_models > 0
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.paused ? strings.t("panel.tag.paused") : strings.t("panel.tag.protected")
-                color: root.paused ? root.muted : root.accent
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
               }
             }
 
