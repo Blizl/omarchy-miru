@@ -30,7 +30,10 @@ Ui.Panel {
     ? MiruLogic.plainText(status.pam.service, 48)
     : "PAM"
   readonly property bool paused: !!(status && status.paused)
+  readonly property bool attentionRequired: MiruLogic.isAttentionRequired(status)
+  readonly property bool attentionModelLoaded: !(status && status.attention_model_loaded === false)
   readonly property bool canTogglePause: status && status.reachable && enrolled && pamWired && !backend.actionBusy
+  readonly property bool canToggleAttention: status && status.reachable && attentionModelLoaded && !backend.actionBusy && !backend.attentionBusy
   readonly property bool canScan: status && status.reachable && enrolled && !paused && !backend.actionBusy
   readonly property var verdict: backend.activeVerdict
 
@@ -60,12 +63,14 @@ Ui.Panel {
   function refreshNow() { backend.refresh() }
   function testScan() { if (root.canScan) backend.testScan() }
   function togglePause() { if (root.canTogglePause) backend.setPaused(!root.paused) }
+  function toggleAttention() { if (root.canToggleAttention) backend.setRequireAttention(!root.attentionRequired) }
 
   function verdictText(v) {
     if (!v || !v.outcome) return strings.t("panel.verdict.none")
     if (v.outcome === "unlocked") return strings.t("panel.verdict.unlocked")
     if (v.outcome === "spoof_denied") return strings.t("panel.verdict.spoofDenied")
     if (v.outcome === "no_match") return strings.t("panel.verdict.noMatch")
+    if (v.outcome === "no_attention") return strings.t("panel.verdict.noAttention")
     return strings.t("panel.verdict.failed")
   }
 
@@ -408,6 +413,117 @@ Ui.Panel {
                 }
               }
             }
+
+            // Hairline divider
+            Rectangle {
+              width: parent.width
+              height: 1
+              color: root.cardBorder
+            }
+
+            // Row 3: Attention gate toggle (eyes open & facing screen)
+            Item {
+              width: parent.width
+              height: Math.max(Style.space(28), attLabelCol.implicitHeight)
+              opacity: root.attentionModelLoaded ? 1.0 : 0.45
+
+              Column {
+                id: attLabelCol
+                anchors.left: parent.left
+                anchors.right: attSwitch.left
+                anchors.rightMargin: Style.space(10)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Style.space(2)
+
+                Text {
+                  textFormat: Text.PlainText
+                  width: parent.width
+                  elide: Text.ElideRight
+                  text: strings.t("panel.row.attention")
+                  color: root.attentionModelLoaded ? root.fg : root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.caption
+                  font.bold: true
+                }
+
+                Text {
+                  textFormat: Text.PlainText
+                  width: parent.width
+                  elide: Text.ElideRight
+                  text: root.attentionModelLoaded
+                    ? strings.t("panel.row.attentionHint")
+                    : strings.t("panel.row.attentionUnavailable")
+                  color: root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: Math.max(10, Style.font.caption - 1)
+                }
+              }
+
+              Rectangle {
+                id: attSwitch
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: Style.space(34)
+                height: Style.space(18)
+                radius: height / 2
+                color: (root.attentionModelLoaded && root.attentionRequired)
+                  ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.30)
+                  : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.10)
+                border.color: (root.attentionModelLoaded && root.attentionRequired)
+                  ? root.accent
+                  : root.cardBorder
+                border.width: 1
+
+                Behavior on color { ColorAnimation { duration: Style.duration(120) } }
+
+                Rectangle {
+                  width: parent.height - 4
+                  height: width
+                  radius: width / 2
+                  y: 2
+                  x: (root.attentionModelLoaded && root.attentionRequired)
+                    ? parent.width - width - 2
+                    : 2
+                  color: (root.attentionModelLoaded && root.attentionRequired)
+                    ? root.accent
+                    : root.muted
+
+                  Behavior on x { NumberAnimation { duration: Style.duration(120) } }
+                }
+
+                MouseArea {
+                  id: attArea
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  enabled: root.canToggleAttention
+                  cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                  onClicked: root.toggleAttention()
+                }
+              }
+            }
+          }
+        }
+
+        // Action error callout (e.g. unprivileged toggle error)
+        Rectangle {
+          visible: backend.actionError !== ""
+          width: parent.width
+          height: actionErrText.implicitHeight + Style.space(14)
+          radius: Style.space(6)
+          color: Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, 0.08)
+          border.color: Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, 0.30)
+          border.width: 1
+
+          Text {
+            id: actionErrText
+            textFormat: Text.PlainText
+            anchors.fill: parent
+            anchors.margins: Style.space(7)
+            wrapMode: Text.WordWrap
+            text: MiruLogic.plainText(backend.actionError, 160)
+            color: root.urgent
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
           }
         }
 

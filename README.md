@@ -7,7 +7,7 @@ Native Omarchy bar widget and control panel for [**Miru (見る)**](https://gith
 ## Features
 
 - Minimal open-eye (`󰛐`) / slashed-eye (`󰛑`) bar icon; right-click toggles **Active** / **Paused** instantly with zero sudo prompt.
-- Minimalist control card (`Miru 見る` + clickable status pill) showing enrolled profile, anti-spoof status, and plain-English last check result (`Verified`, `Blocked spoof attempt`, `No face matched`, etc.).
+- Minimalist control card (`Miru 見る` + clickable status pill) showing enrolled profile, anti-spoof status, plain-English last check result (`Verified`, `Blocked spoof attempt`, `No face matched`, etc.), and an unprivileged **Require attention** (`Eyes open & facing screen`) toggle.
 - 1-click **Test unlock** (`miru verify`) and **Enroll / Re-enroll** (`miru-enroll`) split action bar.
 - Built-in **Wire lock screen** banner when PAM isn't wired yet (runs `pkexec /usr/bin/miru setup-pam` only on explicit click, announced via `omarchy-shell omarchy.polkit expect`).
 - Zero manual passphrase arming — `mirud` is ready immediately after boot and pauses on demand.
@@ -29,7 +29,7 @@ omarchy bar put io.github.blizl.miru --section right
 
 ## Permissions & Privacy
 
-- Normal operation (`miru status --json`, `miru verify`, `miru pause`, `miru resume`, and `miru-enroll`) runs unprivileged as your own user and never modifies system or user configuration automatically.
+- Normal operation (`miru status --json`, `miru verify`, `miru pause`, `miru resume`, `miru attention on|off`, and `miru-enroll`) runs unprivileged as your own user over `auth.sock` and never modifies system or user configuration automatically.
 - Clicking **Wire lock screen** (shown only if PAM is not yet configured) explicitly invokes `pkexec /usr/bin/miru setup-pam` with a Polkit prompt.
 - All face recognition and anti-spoofing run 100% locally in `mirud`; this plugin makes zero network requests.
 

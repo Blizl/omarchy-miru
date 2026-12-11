@@ -17,6 +17,10 @@ function isPamWired(status) {
   return status.pam.wired === true
 }
 
+function isAttentionRequired(status) {
+  return !!(status && status.require_attention === true)
+}
+
 function stateKind(status, binaryMissing, scanning) {
   if (binaryMissing) return "missing"
   if (!status || !status.reachable) return "offline"

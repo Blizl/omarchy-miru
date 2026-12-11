@@ -22,6 +22,7 @@ Item {
   property bool binaryMissing: false
   property bool scanning: false
   property bool actionBusy: false
+  readonly property bool attentionBusy: attentionProc.running
   property var liveVerdict: null
   property string actionError: ""
 
@@ -54,12 +55,23 @@ Item {
 
   function setPaused(paused) {
     if (pauseProc.running || currentUser === "") return
+    actionError = ""
     pauseProc.targetPaused = !!paused
     pauseProc.running = true
   }
 
+  function setRequireAttention(enabled) {
+    if (attentionProc.running || actionBusy || currentUser === "") return
+    actionError = ""
+    attentionProc.targetEnabled = !!enabled
+    attentionProc.stdoutText = ""
+    attentionProc.stderrText = ""
+    attentionProc.running = true
+  }
+
   function wireLockScreen() {
     if (wireProc.running || actionBusy) return
+    actionError = ""
     actionBusy = true
     polkitExpectProc.running = true
   }
@@ -142,6 +154,29 @@ Item {
     property bool targetPaused: false
     command: ["/usr/bin/miru", targetPaused ? "pause" : "resume", "--user", backend.currentUser]
     onExited: function() {
+      backend.refresh()
+    }
+  }
+
+  Process {
+    id: attentionProc
+    property bool targetEnabled: true
+    property string stdoutText: ""
+    property string stderrText: ""
+    command: ["/usr/bin/miru", "attention", targetEnabled ? "on" : "off", "--user", backend.currentUser]
+    stdout: StdioCollector {
+      onStreamFinished: attentionProc.stdoutText = text
+    }
+    stderr: StdioCollector {
+      onStreamFinished: attentionProc.stderrText = text
+    }
+    onExited: function(exitCode) {
+      if (exitCode !== 0) {
+        var msg = MiruLogic.plainText(attentionProc.stderrText || attentionProc.stdoutText, 120)
+        backend.actionError = msg !== "" ? msg : ("Attention toggle failed (exit " + exitCode + ")")
+      } else {
+        backend.actionError = ""
+      }
       backend.refresh()
     }
   }
