@@ -5,7 +5,7 @@
   "version": "0.1.2",
   "author": "Blizl",
   "license": "MIT",
-  "description": "Best face unlock for devices without IR cameras or sensors — native Omarchy bar panel for Miru with 4-model ViT anti-spoofing (no photo/video spoofing) and eyes-open attention.",
+  "description": "Best RGB face unlock for devices without IR cameras or sensors — native Omarchy bar panel for Miru with 4-model ViT anti-spoofing (no photo/video spoofing) and eyes-open attention.",
   "kinds": [
     "bar-widget"
   ],
