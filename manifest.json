@@ -5,7 +5,7 @@
   "version": "0.1.2",
   "author": "Blizl",
   "license": "MIT",
-  "description": "Best RGB face unlock for devices without IR cameras or sensors — native Omarchy bar panel for Miru with 4-model ViT anti-spoofing (no photo/video spoofing) and eyes-open attention.",
+  "description": "RGB face unlock bar panel for Miru on devices without IR cameras or sensors — 4-model ViT presentation-attack detection (with measured print/replay limits) and optional eyes-open attention.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Miru Face Unlock",
-    "description": "Bar icon and control panel for Miru — the best face unlock for standard RGB webcams without IR sensors (no photo/video spoofing), with live timing breakdown, attention toggle, and 1-click test/enroll.",
+    "description": "Bar icon and control panel for Miru on standard RGB webcams without IR sensors: live status, timing breakdown, 4-model ViT presentation-attack detection (with measured nonzero print/replay acceptance), optional eyes-open attention toggle, and 1-click test/enroll.",
     "category": "System",
     "aliases": [
       "miru",

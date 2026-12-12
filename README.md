@@ -1,14 +1,14 @@
 # omarchy-miru
 
-Native Omarchy bar widget and control panel for [**Miru (見る)**](https://github.com/Blizl/miru) — **the best face unlock option for laptops and desktops without IR cameras or sensors**. Built for ordinary RGB webcams with a 4-model ViT-Base anti-spoofing ensemble (**no photo or video spoofing**) and an eyes-open attention gate.
+Native Omarchy bar widget and control panel for [**Miru (見る)**](https://github.com/Blizl/miru) — local RGB face unlock for laptops and desktops **without IR cameras or sensors**, featuring 4-model ViT-Base presentation-attack detection (PAD) with measured limitations and an optional eyes-open attention check.
 
 ![Miru Omarchy bar widget preview](preview.png)
 
-## Why Miru?
+## Why Miru? (and Security Limitations)
 
-- **Built for devices without IR cameras/sensors:** Works on any standard RGB webcam (laptops, Framework, USB webcams like Logitech C922) without needing a Windows Hello IR emitter.
-- **No photo or video spoofing:** 4-model ViT-Base + MobileViTv2 anti-spoofing ensemble blocks printed photos, phone/tablet replays, and 3D masks locally on CPU.
-- **Eyes-open attention gate:** Prevents accidental unlocks while asleep or looking away, toggleable anytime right from the bar panel.
+- **Built for devices without IR cameras or sensors:** Works on standard RGB webcams (laptops, Framework, USB webcams like Logitech C922) without needing a Windows Hello IR emitter.
+- **RGB presentation-attack detection (with measured limits):** Miru's 4-model ViT-Base + MobileViTv2 PAD ensemble mitigates printed photo, screen replay, and 3D mask attacks locally on CPU, **but does not guarantee prevention**. In Miru's [pinned ISO/IEC 30107-3 evaluation (`98e0746`)](https://github.com/Blizl/miru/blob/98e0746873dbc6854c9a282ac3ebc6a35f544849/README.md#2-anti-spoofing--presentation-attack-detection-isoiec-30107-3), measured spoof acceptance rates (APCER) remain nonzero — `5.2%` print, `8.9%` screen, `0.4%` mask (CelebA-Spoof) and `17.0%` laptop video replay (LCC-FASD). Treat RGB face unlock as convenience authentication rather than a substitute for a strong password in high-threat environments.
+- **Optional eyes-open attention check:** Reduces the risk of accidental unlocks while asleep or looking away (toggleable anytime from the bar panel), without guaranteeing prevention against motivated spoofing.
 
 ## Features
 
