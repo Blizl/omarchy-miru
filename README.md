@@ -1,13 +1,19 @@
 # omarchy-miru
 
-Native Omarchy bar widget and control panel for [**Miru (見る)**](https://github.com/Blizl/miru) — Class-2 RGB face unlock for Linux with a 4-model ViT-Base anti-spoofing ensemble.
+Native Omarchy bar widget and control panel for [**Miru (見る)**](https://github.com/Blizl/miru) — **the best face unlock option for laptops and desktops without IR cameras or sensors**. Built for ordinary RGB webcams with a 4-model ViT-Base anti-spoofing ensemble (**no photo or video spoofing**) and an eyes-open attention gate.
 
 ![Miru Omarchy bar widget preview](preview.png)
+
+## Why Miru?
+
+- **Built for devices without IR cameras/sensors:** Works on any standard RGB webcam (laptops, Framework, USB webcams like Logitech C922) without needing a Windows Hello IR emitter.
+- **No photo or video spoofing:** 4-model ViT-Base + MobileViTv2 anti-spoofing ensemble blocks printed photos, phone/tablet replays, and 3D masks locally on CPU.
+- **Eyes-open attention gate:** Prevents accidental unlocks while asleep or looking away, toggleable anytime right from the bar panel.
 
 ## Features
 
 - Minimal open-eye (`󰛐`) / slashed-eye (`󰛑`) bar icon; right-click toggles **Active** / **Paused** instantly with zero sudo prompt.
-- Minimalist control card (`Miru 見る` + clickable status pill) showing enrolled profile, anti-spoof status, plain-English last check result (`Verified`, `Blocked spoof attempt`, `No face matched`, etc.), and an unprivileged **Require attention** (`Eyes open & facing screen`) toggle.
+- Minimalist control card (`Miru 見る` + clickable status pill) showing your enrolled **Profile**, plain-English **Last check** verdict (`Verified`, `Blocked spoof attempt`, `No face matched`, etc.) with a live **Camera wake / Verify** timing split, and an unprivileged **Require attention** (`Eyes open & facing screen`) toggle.
 - 1-click **Test unlock** (`miru verify`) and **Enroll / Re-enroll** (`miru-enroll`) split action bar.
 - Built-in **Wire lock screen** banner when PAM isn't wired yet (runs `pkexec /usr/bin/miru setup-pam` only on explicit click, announced via `omarchy-shell omarchy.polkit expect`).
 - Zero manual passphrase arming — `mirud` is ready immediately after boot and pauses on demand.

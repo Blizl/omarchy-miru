@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.blizl.miru",
   "name": "Miru Face Unlock",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "author": "Blizl",
   "license": "MIT",
-  "description": "Native Omarchy bar widget and control panel for Miru (Class-2 RGB face unlock with ViT-Base anti-spoofing).",
+  "description": "Best face unlock for devices without IR cameras or sensors — native Omarchy bar panel for Miru with 4-model ViT anti-spoofing (no photo/video spoofing) and eyes-open attention.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Miru Face Unlock",
-    "description": "Bar icon and keyboard panel for the mirud face-unlock daemon: live status, last scan verdict, 1-click test scan, and guided enrollment.",
+    "description": "Bar icon and control panel for Miru — the best face unlock for standard RGB webcams without IR sensors (no photo/video spoofing), with live timing breakdown, attention toggle, and 1-click test/enroll.",
     "category": "System",
     "aliases": [
       "miru",
