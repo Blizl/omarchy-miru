@@ -19,23 +19,30 @@ Native Omarchy bar widget and control panel for [**Miru (見る)**](https://gith
 
 ### Installing Miru `v0.1.3` (Verified Package — Recommended for Omarchy / Arch)
 
-Download the versioned `v0.1.3` package directly, verify its SHA-256 digest before invoking `pacman`, fetch & verify the pinned 7-model ONNX pack, and enable `mirud.service` (no remote installer script is executed):
+Download the versioned `v0.1.3` package directly, verify its SHA-256 digest before invoking `pacman`, fetch & verify the pinned 7-model ONNX pack, and enable `mirud.service` (each step is gated with `&&`, so any failed download or checksum stops before installing or starting anything, and no remote installer script is executed):
 
 ```bash
 # x86_64
-curl -fsSLO https://github.com/Blizl/miru/releases/download/v0.1.3/miru-bin-0.1.3-1-x86_64.pkg.tar.zst
-echo "b125dd501ec112464b2cf5497a5076117b432d0c25436c6f31b3f4ecf849c063  miru-bin-0.1.3-1-x86_64.pkg.tar.zst" | sha256sum -c -
-sudo pacman -U ./miru-bin-0.1.3-1-x86_64.pkg.tar.zst
-
-# Fetch & SHA-256-verify the 7 ONNX models, start mirud, and enroll your face
-sudo /usr/share/miru/fetch-models.sh --dir /var/lib/miru/models
-sudo systemctl enable --now mirud.service
-miru-enroll --user "$USER"
+curl -fsSLO https://github.com/Blizl/miru/releases/download/v0.1.3/miru-bin-0.1.3-1-x86_64.pkg.tar.zst && \
+  echo "b125dd501ec112464b2cf5497a5076117b432d0c25436c6f31b3f4ecf849c063  miru-bin-0.1.3-1-x86_64.pkg.tar.zst" | sha256sum -c - && \
+  sudo pacman -U ./miru-bin-0.1.3-1-x86_64.pkg.tar.zst && \
+  sudo /usr/share/miru/fetch-models.sh --dir /var/lib/miru/models && \
+  sudo systemctl enable --now mirud.service && \
+  miru-enroll --user "$USER"
 ```
 
-- **Experimental `aarch64` (e.g., Snapdragon tablets/laptops):** use [`miru-bin-0.1.3-1-aarch64.pkg.tar.zst`](https://github.com/Blizl/miru/releases/download/v0.1.3/miru-bin-0.1.3-1-aarch64.pkg.tar.zst) and verify SHA-256 `1a44686a09174ab0d64048bd12b77ed5a99f231cad396225d339b578211d92c8` before running `sudo pacman -U`.
+```bash
+# Experimental aarch64 (e.g., Snapdragon tablets/laptops)
+curl -fsSLO https://github.com/Blizl/miru/releases/download/v0.1.3/miru-bin-0.1.3-1-aarch64.pkg.tar.zst && \
+  echo "1a44686a09174ab0d64048bd12b77ed5a99f231cad396225d339b578211d92c8  miru-bin-0.1.3-1-aarch64.pkg.tar.zst" | sha256sum -c - && \
+  sudo pacman -U ./miru-bin-0.1.3-1-aarch64.pkg.tar.zst && \
+  sudo /usr/share/miru/fetch-models.sh --dir /var/lib/miru/models && \
+  sudo systemctl enable --now mirud.service && \
+  miru-enroll --user "$USER"
+```
+
 - **Lock-screen PAM wiring** is opt-in: either run `sudo miru setup-pam` or click **Wire lock screen** inside this plugin.
-- **Full verified install & source-build guide (pinned commit):** [`Blizl/miru` README (`cdc324f`)](https://github.com/Blizl/miru/blob/cdc324f64db052e2369ba584a6a52ace52753c7e/README.md#installing--building) · [`v0.1.3` `SHA256SUMS.txt`](https://github.com/Blizl/miru/releases/download/v0.1.3/SHA256SUMS.txt).
+- **Full verified install & source-build guide (pinned commit):** [`Blizl/miru` README (`98e0746`)](https://github.com/Blizl/miru/blob/98e0746873dbc6854c9a282ac3ebc6a35f544849/README.md#installing--building) · [`v0.1.3` `SHA256SUMS.txt`](https://github.com/Blizl/miru/releases/download/v0.1.3/SHA256SUMS.txt).
 
 ## Installation
 
