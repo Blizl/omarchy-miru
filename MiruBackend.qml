@@ -24,12 +24,14 @@ Item {
   readonly property int statusTimeoutMs: 5000
   readonly property int verifyTimeoutMs: 15000
   readonly property int attentionTimeoutMs: 5000
+  readonly property int irTimeoutMs: 5000
   readonly property int pauseTimeoutMs: 5000
   readonly property int polkitExpectTimeoutMs: 3000
 
   readonly property int maxStatusChars: 16384
   readonly property int maxVerifyChars: 8192
   readonly property int maxAttentionChars: 4096
+  readonly property int maxIrChars: 4096
   readonly property int maxControlChars: 4096
 
   property var status: ({ reachable: false, enrolled_users: [] })
@@ -37,12 +39,14 @@ Item {
   property bool scanning: false
   property bool actionBusy: false
   property bool attentionBusy: false
+  property bool irBusy: false
   property var liveVerdict: null
   property string actionError: ""
 
   property var activeStatusRun: null
   property var activeVerifyRun: null
   property var activeAttentionRun: null
+  property var activeIrRun: null
   property var activePauseRun: null
   property var activePolkitExpectRun: null
 
@@ -210,6 +214,35 @@ Item {
     run.start()
   }
 
+  function setIrEnabled(enabled) {
+    if (irBusy || activeIrRun || actionBusy || currentUser === "") return
+    actionError = ""
+    irBusy = true
+    var run = null
+    run = createBoundedRun(
+      ["/usr/bin/miru", "ir", enabled ? "on" : "off", "--user", backend.currentUser],
+      irTimeoutMs,
+      maxIrChars,
+      function(exitCode, stdoutText, stderrText, failReason) {
+        if (backend.activeIrRun === run) backend.activeIrRun = null
+        backend.irBusy = false
+        if (failReason === "timeout") {
+          backend.actionError = "IR camera toggle timed out"
+        } else if (failReason === "overflow") {
+          backend.actionError = "IR camera toggle output exceeded limit"
+        } else if (exitCode !== 0) {
+          var msg = MiruLogic.plainText(stderrText || stdoutText, 120)
+          backend.actionError = msg !== "" ? msg : ("IR camera toggle failed (exit " + exitCode + ")")
+        } else {
+          backend.actionError = ""
+        }
+        backend.refresh()
+      }
+    )
+    activeIrRun = run
+    run.start()
+  }
+
   function wireLockScreen() {
     if (wireProc.running || activePolkitExpectRun || actionBusy) return
     actionError = ""
@@ -238,11 +271,13 @@ Item {
     stopRun(activeStatusRun)
     stopRun(activeVerifyRun)
     stopRun(activeAttentionRun)
+    stopRun(activeIrRun)
     stopRun(activePauseRun)
     stopRun(activePolkitExpectRun)
     activeStatusRun = null
     activeVerifyRun = null
     activeAttentionRun = null
+    activeIrRun = null
     activePauseRun = null
     activePolkitExpectRun = null
     if (wireProc.running) wireProc.running = false

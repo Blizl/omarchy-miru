@@ -32,8 +32,20 @@ Ui.Panel {
   readonly property bool paused: !!(status && status.paused)
   readonly property bool attentionRequired: MiruLogic.isAttentionRequired(status)
   readonly property bool attentionModelLoaded: !(status && status.attention_model_loaded === false)
+  readonly property string cameraModality: MiruLogic.cameraModality(status)
+  readonly property bool irAvailable: MiruLogic.isIrAvailable(status)
+  readonly property bool irEnabled: MiruLogic.isIrEnabled(status)
+  readonly property bool irEmitterOff: MiruLogic.isIrEmitterOff(status)
+  readonly property bool modalityMismatch: MiruLogic.hasModalityMismatch(status)
+  readonly property string cameraLabel: cameraModality === "ir"
+    ? strings.t("panel.camera.ir")
+    : strings.t("panel.camera.rgb")
+  readonly property string cameraShortLabel: cameraModality === "ir"
+    ? strings.t("panel.camera.irShort")
+    : strings.t("panel.camera.rgb")
   readonly property bool canTogglePause: status && status.reachable && enrolled && pamWired && !backend.actionBusy
   readonly property bool canToggleAttention: status && status.reachable && attentionModelLoaded && !backend.actionBusy && !backend.attentionBusy
+  readonly property bool canToggleIr: status && status.reachable && irAvailable && !backend.actionBusy && !backend.irBusy
   readonly property bool canScan: status && status.reachable && enrolled && !paused && !backend.actionBusy
   readonly property var verdict: backend.activeVerdict
 
@@ -64,6 +76,7 @@ Ui.Panel {
   function testScan() { if (root.canScan) backend.testScan() }
   function togglePause() { if (root.canTogglePause) backend.setPaused(!root.paused) }
   function toggleAttention() { if (root.canToggleAttention) backend.setRequireAttention(!root.attentionRequired) }
+  function toggleIr() { if (root.canToggleIr) backend.setIrEnabled(!root.irEnabled) }
 
   function verdictText(v) {
     if (!v || !v.outcome) return strings.t("panel.verdict.none")
@@ -71,6 +84,8 @@ Ui.Panel {
     if (v.outcome === "spoof_denied") return strings.t("panel.verdict.spoofDenied")
     if (v.outcome === "no_match") return strings.t("panel.verdict.noMatch")
     if (v.outcome === "no_attention") return strings.t("panel.verdict.noAttention")
+    if (v.outcome === "ir_emitter_off") return strings.t("panel.verdict.irEmitterOff")
+    if (v.outcome === "modality_mismatch") return strings.t("panel.verdict.modalityMismatch")
     return strings.t("panel.verdict.failed")
   }
 
@@ -109,7 +124,16 @@ Ui.Panel {
     text: root.paused ? "󰛑" : "󰛐"
     opacity: root.paused ? 0.55 : 1.0
     active: backend.scanning || root.kind === "offline"
-    tooltipText: "Miru · " + MiruLogic.plainText(root.badgeText, 32)
+    tooltipText: (root.status && root.status.reachable)
+      ? MiruLogic.plainText(
+          strings.t("panel.tooltip.reachable")
+            .arg(root.badgeText)
+            .arg(root.cameraShortLabel),
+          64)
+      : MiruLogic.plainText(
+          strings.t("panel.tooltip.unreachable")
+            .arg(root.badgeText),
+          48)
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) {
         root.togglePause()
@@ -373,7 +397,56 @@ Ui.Panel {
               color: root.cardBorder
             }
 
-            // Row 2: Last check verdict + hardware camera vs Miru algorithm breakdown
+            // Row 2: Active camera sensor (RGB vs IR Experimental)
+            Item {
+              width: parent.width
+              height: Style.space(22)
+
+              Text {
+                textFormat: Text.PlainText
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: strings.t("panel.row.camera")
+                color: root.muted
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+              }
+
+              Rectangle {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                height: Style.space(20)
+                width: camPillText.implicitWidth + Style.space(12)
+                radius: height / 2
+                color: root.cameraModality === "ir"
+                  ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.14)
+                  : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.06)
+                border.color: root.cameraModality === "ir"
+                  ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.35)
+                  : root.cardBorder
+                border.width: 1
+
+                Text {
+                  id: camPillText
+                  textFormat: Text.PlainText
+                  anchors.centerIn: parent
+                  text: root.cameraLabel
+                  color: root.cameraModality === "ir" ? root.accent : root.fg
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.caption
+                  font.bold: true
+                }
+              }
+            }
+
+            // Hairline divider
+            Rectangle {
+              width: parent.width
+              height: 1
+              color: root.cardBorder
+            }
+
+            // Row 3: Last check verdict + hardware camera vs Miru algorithm breakdown
             Column {
               width: parent.width
               spacing: Style.space(3)
@@ -439,7 +512,7 @@ Ui.Panel {
               color: root.cardBorder
             }
 
-            // Row 3: Attention gate toggle (eyes open & facing screen)
+            // Row 4: Attention gate toggle (eyes open & facing screen)
             Item {
               width: parent.width
               height: Math.max(Style.space(28), attLabelCol.implicitHeight)
@@ -519,6 +592,121 @@ Ui.Panel {
                 }
               }
             }
+
+            // Hairline divider
+            Rectangle {
+              width: parent.width
+              height: 1
+              color: root.cardBorder
+            }
+
+            // Row 5: IR camera (Experimental) toggle
+            Item {
+              width: parent.width
+              height: Math.max(Style.space(28), irLabelCol.implicitHeight)
+              opacity: root.irAvailable ? 1.0 : 0.45
+
+              Column {
+                id: irLabelCol
+                anchors.left: parent.left
+                anchors.right: irSwitch.left
+                anchors.rightMargin: Style.space(10)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Style.space(2)
+
+                Text {
+                  textFormat: Text.PlainText
+                  width: parent.width
+                  elide: Text.ElideRight
+                  text: strings.t("panel.row.ir")
+                  color: root.irAvailable ? root.fg : root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.caption
+                  font.bold: true
+                }
+
+                Text {
+                  textFormat: Text.PlainText
+                  width: parent.width
+                  wrapMode: Text.WordWrap
+                  text: root.irEmitterOff
+                    ? strings.t("panel.row.irEmitterOff")
+                    : (!root.irAvailable
+                        ? strings.t("panel.row.irUnavailable")
+                        : (root.irEnabled
+                            ? strings.t("panel.row.irEnabledHint")
+                            : strings.t("panel.row.irDisabledHint")))
+                  color: root.irEmitterOff ? root.urgent : root.muted
+                  font.family: root.fontFamily
+                  font.pixelSize: Math.max(10, Style.font.caption - 1)
+                }
+              }
+
+              Rectangle {
+                id: irSwitch
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: Style.space(34)
+                height: Style.space(18)
+                radius: height / 2
+                color: (root.irAvailable && root.irEnabled)
+                  ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.30)
+                  : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.10)
+                border.color: (root.irAvailable && root.irEnabled)
+                  ? root.accent
+                  : root.cardBorder
+                border.width: 1
+
+                Behavior on color { ColorAnimation { duration: Style.duration(120) } }
+
+                Rectangle {
+                  width: parent.height - 4
+                  height: width
+                  radius: width / 2
+                  y: 2
+                  x: (root.irAvailable && root.irEnabled)
+                    ? parent.width - width - 2
+                    : 2
+                  color: (root.irAvailable && root.irEnabled)
+                    ? root.accent
+                    : root.muted
+
+                  Behavior on x { NumberAnimation { duration: Style.duration(120) } }
+                }
+
+                MouseArea {
+                  id: irArea
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  enabled: root.canToggleIr
+                  cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                  onClicked: root.toggleIr()
+                }
+              }
+            }
+          }
+        }
+
+        // Camera mode changed hint (re-enroll needed for active sensor)
+        Rectangle {
+          visible: root.status && root.status.reachable && root.modalityMismatch
+          width: parent.width
+          height: mismatchText.implicitHeight + Style.space(14)
+          radius: Style.space(6)
+          color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.08)
+          border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.35)
+          border.width: 1
+
+          Text {
+            id: mismatchText
+            textFormat: Text.PlainText
+            anchors.fill: parent
+            anchors.margins: Style.space(7)
+            wrapMode: Text.WordWrap
+            text: strings.t("panel.modalityMismatchHint").arg(root.cameraShortLabel)
+            color: root.fg
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
           }
         }
 

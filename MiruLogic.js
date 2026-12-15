@@ -21,6 +21,34 @@ function isAttentionRequired(status) {
   return !!(status && status.require_attention === true)
 }
 
+function cameraModality(status) {
+  if (status && typeof status.camera_modality === "string"
+      && status.camera_modality.trim().toLowerCase() === "ir") {
+    return "ir"
+  }
+  return "rgb"
+}
+
+function isIrAvailable(status) {
+  return !!(status && status.ir_available === true)
+}
+
+function isIrEnabled(status) {
+  return !!(status && status.ir_enabled === true)
+}
+
+function isIrEmitterOff(status) {
+  return !!(status && status.ir_emitter_off === true)
+}
+
+function hasModalityMismatch(status) {
+  if (!isEnrolled(status)) return false
+  if (!status || typeof status.template_modality !== "string") return false
+  var tm = status.template_modality.trim().toLowerCase()
+  if (tm !== "rgb" && tm !== "ir") return false
+  return tm !== cameraModality(status)
+}
+
 function stateKind(status, binaryMissing, scanning) {
   if (binaryMissing) return "missing"
   if (!status || !status.reachable) return "offline"
@@ -33,7 +61,12 @@ function stateKind(status, binaryMissing, scanning) {
 function verdictSeverity(verdict) {
   if (!verdict || !verdict.outcome) return "neutral"
   if (verdict.outcome === "unlocked") return "good"
-  if (verdict.outcome === "spoof_denied" || verdict.outcome === "no_match") return "bad"
+  if (verdict.outcome === "spoof_denied"
+      || verdict.outcome === "no_match"
+      || verdict.outcome === "ir_emitter_off"
+      || verdict.outcome === "modality_mismatch") {
+    return "bad"
+  }
   return "neutral"
 }
 
@@ -80,7 +113,7 @@ function parseVerifyOutput(stdoutText, stderrText, exitCode) {
       inference_ms: infMatch ? parseInt(infMatch[1], 10) : null
     }
   }
-  var em = (err || out).match(/outcome=([a-z_]+)/)
+  var em = err.match(/outcome=([a-z_]+)/) || out.match(/outcome=([a-z_]+)/)
   return {
     outcome: em ? em[1] : "failed",
     similarity: null,
