@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.blizl.miru",
   "name": "Miru Face Unlock",
-  "version": "0.1.2",
+  "version": "0.3.0",
   "author": "Blizl",
   "license": "MIT",
-  "description": "RGB face unlock bar panel for Miru on devices without IR cameras or sensors — 4-model ViT presentation-attack detection (with measured print/replay limits) and optional eyes-open attention.",
+  "description": "RGB + Experimental IR face unlock bar panel for Miru — 4-model RGB PAD (with measured print/replay limits), dedicated IR PAD + NIR physics, and optional eyes-open attention.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Miru Face Unlock",
-    "description": "Bar icon and control panel for Miru on standard RGB webcams without IR sensors: live status, timing breakdown, 4-model ViT presentation-attack detection (with measured nonzero print/replay acceptance), optional eyes-open attention toggle, and 1-click test/enroll.",
+    "description": "Bar icon and control panel for Miru RGB and Experimental IR face unlock: live status, active camera mode badge, timing breakdown, RGB + IR presentation-attack detection (with measured nonzero spoof limits), unprivileged eyes-open attention and IR camera toggles, and 1-click test/enroll.",
     "category": "System",
     "aliases": [
       "miru",
