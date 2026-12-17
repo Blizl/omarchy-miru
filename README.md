@@ -1,6 +1,8 @@
 # omarchy-miru
 
-Native Omarchy bar widget and control panel for [**Miru (見る)**](https://github.com/Blizl/miru) — local **RGB + Experimental IR** face unlock for Linux laptops and desktops, featuring a 4-model RGB presentation-attack detection (PAD) ensemble, a dedicated IR PAD model paired with NIR camera physics (with measured limitations), and an optional eyes-open attention check.
+**Offline face unlock for Linux — right from your Omarchy bar.**
+
+Native Omarchy bar widget and control panel for [**Miru (見る)**](https://github.com/Blizl/miru). Works out of the box on **any standard RGB webcam** (no IR camera required) and adds **Experimental IR** support that layers a dedicated AI anti-spoof model on top of 850nm NIR hardware physics — plus an optional eyes-open attention check, right-click pause, and 1-click test/enroll. *(See measured anti-spoofing limits below.)*
 
 ![Miru Omarchy bar widget preview](preview.png)
 

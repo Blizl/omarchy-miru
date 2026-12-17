@@ -5,7 +5,7 @@
   "version": "0.3.0",
   "author": "Blizl",
   "license": "MIT",
-  "description": "RGB + Experimental IR face unlock bar panel for Miru — 4-model RGB PAD (with measured print/replay limits), dedicated IR PAD + NIR physics, and optional eyes-open attention.",
+  "description": "Offline face unlock for any RGB webcam — plus Experimental IR with hardware physics + AI anti-spoofing (with measured limits), eyes-open check, and 1-click bar controls.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Miru Face Unlock",
-    "description": "Bar icon and control panel for Miru RGB and Experimental IR face unlock: live status, active camera mode badge, timing breakdown, RGB + IR presentation-attack detection (with measured nonzero spoof limits), unprivileged eyes-open attention and IR camera toggles, and 1-click test/enroll.",
+    "description": "Control Miru offline face unlock from your Omarchy bar: live RGB & Experimental IR status, unlock timing, anti-spoofing (measured limits), eyes-open and IR toggles, right-click pause, and 1-click test/enroll.",
     "category": "System",
     "aliases": [
       "miru",
